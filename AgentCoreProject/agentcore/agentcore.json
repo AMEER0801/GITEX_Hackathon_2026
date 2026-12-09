@@ -1,0 +1,87 @@
+{
+  "name": "AgentCoreProject",
+  "version": 2,
+  "managedBy": "CDK",
+  "runtimes": [
+    {
+      "name": "WasteNotAgent",
+      "build": "CodeZip",
+      "entrypoint": "main.py",
+      "codeLocation": "app/WasteNotAgent",
+      "runtimeVersion": "PYTHON_3_14",
+      "envVars": [
+        {
+          "name": "BEDROCK_MODEL_ID",
+          "value": "us.anthropic.claude-sonnet-5-5"
+        },
+        {
+          "name": "GATEWAY_SCOPE",
+          "value": "workshop-gateway/invoke"
+        }
+      ],
+      "protocol": "HTTP",
+      "additionalPolicies": [
+        "arn:aws:iam::189548467609:policy/workshop-agent-runtime-policy"
+      ]
+    }
+  ],
+  "memories": [
+    {
+      "name": "wastenot_memory",
+      "eventExpiryDuration": 7,
+      "strategies": [
+        {
+          "type": "USER_PREFERENCE",
+          "namespaceTemplates": [
+            "/users/{actorId}/preferences"
+          ]
+        }
+      ]
+    }
+  ],
+  "knowledgeBases": [],
+  "credentials": [
+    {
+      "authorizerType": "OAuthCredentialProvider",
+      "name": "workshop-gateway-oauth",
+      "vendor": "CustomOauth2",
+      "clientId": "2vg7iat5kms3dkvt9eo17cirmq",
+      "discoveryUrl": "https://cognito-idp.us-west-2.amazonaws.com/us-west-2_9r2wML3MX/.well-known/openid-configuration",
+      "scopes": [
+        "workshop-gateway/invoke"
+      ]
+    }
+  ],
+  "evaluators": [],
+  "onlineEvalConfigs": [],
+  "agentCoreGateways": [
+    {
+      "name": "workshop-gateway",
+      "protocolType": "MCP",
+      "targets": [
+        {
+          "name": "wastenot",
+          "targetType": "lambdaFunctionArn",
+          "lambdaFunctionArn": {
+            "lambdaArn": "arn:aws:lambda:us-west-2:189548467609:function:workshop-wastenot-tools",
+            "toolSchemaFile": "tool_specs/wastenot.json"
+          }
+        }
+      ],
+      "authorizerType": "CUSTOM_JWT",
+      "authorizerConfiguration": {
+        "customJwtAuthorizer": {
+          "discoveryUrl": "https://cognito-idp.us-west-2.amazonaws.com/us-west-2_9r2wML3MX/.well-known/openid-configuration",
+          "allowedClients": [
+            "2vg7iat5kms3dkvt9eo17cirmq"
+          ]
+        }
+      },
+      "enableSemanticSearch": false,
+      "exceptionLevel": "NONE"
+    }
+  ],
+  "policyEngines": [],
+  "configBundles": [],
+  "harnesses": []
+}

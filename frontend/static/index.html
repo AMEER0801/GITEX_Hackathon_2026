@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WasteNot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4f6f3; --panel: #ffffff; --ink: #14201a; --muted: #5b6b62; --line: #dfe5e0;
+  --brand: #17803d; --brand-ink: #ffffff; --brand-soft: #e3f3e8;
+  --warn: #b45309; --warn-soft: #fdf1e3; --bad: #b42318; --bad-soft: #fdecea;
+  --info: #1d4ed8; --info-soft: #e7eefd; --radius: 14px;
+  --shadow: 0 1px 2px rgba(20,32,26,.06), 0 4px 16px rgba(20,32,26,.06);
+  --font: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1512; --panel: #16201b; --ink: #e8efe9; --muted: #9db0a4; --line: #26342c;
+    --brand: #3fbf6a; --brand-ink: #062611; --brand-soft: #173826;
+    --warn: #f0a14a; --warn-soft: #3a2a14; --bad: #f97066; --bad-soft: #3d1a17;
+    --info: #7aa2ff; --info-soft: #18244a; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1512; --panel: #16201b; --ink: #e8efe9; --muted: #9db0a4; --line: #26342c;
+  --brand: #3fbf6a; --brand-ink: #062611; --brand-soft: #173826;
+  --warn: #f0a14a; --warn-soft: #3a2a14; --bad: #f97066; --bad-soft: #3d1a17;
+  --info: #7aa2ff; --info-soft: #18244a; --shadow: none;
+}
+[lang="ar"] { --font: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
+button, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+header { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; }
+.logo { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: var(--brand-ink); display: grid; place-items: center; font-weight: 700; }
+header h1 { font-size: 18px; margin: 0; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.pill { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.pill:hover { background: var(--brand-soft); }
+#status { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--brand); } .dot.bad { background: var(--bad); }
+
+main { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(340px, 1.4fr) minmax(280px, 1fr); gap: 18px; padding: 18px 24px 32px; max-width: 1500px; margin: 0 auto; }
+@media (max-width: 1100px) { main { grid-template-columns: 1fr 1fr; } #col-impact { grid-column: 1 / -1; } }
+@media (max-width: 720px) { main { grid-template-columns: 1fr; padding: 12px 16px; } header { padding: 12px 16px; flex-wrap: wrap; } }
+.col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+.card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+[lang="ar"] .card h2 { letter-spacing: 0; text-transform: none; font-size: 14px; }
+
+.persona { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--warn-soft); color: var(--warn); display: grid; place-items: center; font-weight: 700; flex: none; }
+.persona small { color: var(--muted); display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 13px; text-align: start; }
+.chip:hover { border-color: var(--brand); }
+textarea { width: 100%; min-height: 130px; resize: vertical; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--bg); }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.btn { border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; background: var(--brand); color: var(--brand-ink); flex: 1; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); flex: none; }
+.note { color: var(--muted); font-size: 12px; margin: 10px 0 0; }
+
+#timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.step { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; grid-template-columns: 32px 1fr; gap: 10px; animation: rise .25s ease-out; }
+.step .ico { width: 32px; height: 32px; border-radius: 9px; background: var(--info-soft); display: grid; place-items: center; font-size: 16px; }
+.step.ok .ico { background: var(--brand-soft); } .step.warn .ico { background: var(--warn-soft); } .step.bad .ico { background: var(--bad-soft); }
+.step b { display: block; }
+.step .sum { color: var(--muted); font-size: 13px; }
+.step .sum ul { margin: 4px 0 0; padding-inline-start: 18px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 1px 6px; margin-inline-start: 6px; vertical-align: 1px; }
+.tag.ok { background: var(--brand-soft); color: var(--brand); } .tag.warn { background: var(--warn-soft); color: var(--warn); } .tag.bad { background: var(--bad-soft); color: var(--bad); }
+.spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--info); border-radius: 50%; display: inline-block; animation: spin .8s linear infinite; vertical-align: -2px; }
+.empty { color: var(--muted); font-size: 14px; text-align: center; padding: 24px 8px; }
+#reply { white-space: normal; word-wrap: break-word; }
+#reply:empty::before { content: attr(data-empty); color: var(--muted); }
+#timer { margin-inline-start: auto; font-variant-numeric: tabular-nums; text-transform: none; letter-spacing: 0; }
+
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.metric { background: var(--bg); border-radius: 12px; padding: 12px; }
+.metric .num { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.metric.hero { grid-column: 1 / -1; background: var(--brand-soft); }
+.metric.hero .num { font-size: 44px; color: var(--brand); }
+.metric .lbl { color: var(--muted); font-size: 13px; }
+.stops { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.stops li { display: flex; gap: 10px; align-items: center; }
+.stops .n { width: 26px; height: 26px; border-radius: 50%; background: var(--info-soft); color: var(--info); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.stops .eta { margin-inline-start: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.msgs { display: flex; flex-direction: column; gap: 8px; }
+.msg { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.msg small { color: var(--muted); display: block; font-size: 11px; margin-bottom: 2px; }
+.err { background: var(--bad-soft); color: var(--bad); border-radius: 10px; padding: 10px; font-size: 13px; }
+footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 16px 24px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">W</div>
+  <div>
+    <h1 data-i18n="title">WasteNot</h1>
+    <p data-i18n="tagline">Surplus food to people in the safe window. Nothing to landfill.</p>
+  </div>
+  <div class="spacer"></div>
+  <span id="status" role="status"><span class="dot" id="dot"></span><span id="status-text" data-i18n="connecting">Connecting…</span></span>
+  <button class="pill" id="lang" type="button" aria-label="Switch language">عربي</button>
+</header>
+
+<main>
+  <section class="col" aria-labelledby="h-donor">
+    <div class="card">
+      <h2 id="h-donor" data-i18n="donor">Donor</h2>
+      <div class="persona">
+        <div class="avatar" aria-hidden="true">L</div>
+        <div><b data-i18n="persona">Chef Layla</b><small data-i18n="personaSub">Hotel kitchen, Cedar Avenue · DON-01</small></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <label for="prompt" class="note" data-i18n="promptLabel" style="display:block;margin:0 0 6px">Surplus listing</label>
+      <textarea id="prompt" dir="auto"></textarea>
+      <div class="row">
+        <button class="btn" id="send" type="button" data-i18n="send">Post surplus</button>
+        <button class="btn ghost" id="reset" type="button" data-i18n="reset">New rescue</button>
+      </div>
+      <p class="note" data-i18n="personaNote">Chef Layla is a demo persona. Recipients and drivers are workshop seed data; compost sites are labelled (demo).</p>
+    </div>
+    <div class="card" aria-labelledby="h-reply">
+      <h2 id="h-reply" data-i18n="reply">Agent reply</h2>
+      <div id="reply" dir="auto" aria-live="polite" data-empty=""></div>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="h-steps">
+    <div class="card">
+      <h2 id="h-steps"><span data-i18n="steps">Agent at work</span><span id="timer"></span></h2>
+      <ol id="timeline" aria-live="polite"></ol>
+      <p class="empty" id="timeline-empty" data-i18n="stepsEmpty">Post a surplus listing to watch the agent check safety, match recipients, dispatch a driver and tally the impact.</p>
+    </div>
+  </section>
+
+  <section class="col" id="col-impact" aria-labelledby="h-impact">
+    <div class="card">
+      <h2 id="h-impact" data-i18n="impact">Impact</h2>
+      <div class="tally">
+        <div class="metric hero"><div class="num" id="m-meals">0</div><div class="lbl" data-i18n="meals">meals rescued</div></div>
+        <div class="metric"><div class="num" id="m-co2">0</div><div class="lbl" data-i18n="co2">kg CO₂e avoided</div></div>
+        <div class="metric"><div class="num" id="m-fert">0</div><div class="lbl" data-i18n="fert">kg fertilizer</div></div>
+        <div class="metric"><div class="num" id="m-kg">0</div><div class="lbl" data-i18n="kgFood">kg food rescued</div></div>
+        <div class="metric"><div class="num" id="m-landfill">0</div><div class="lbl" data-i18n="landfill">kg to landfill</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="route">Delivery route</h2>
+      <div id="route"><p class="empty" data-i18n="routeEmpty">No driver dispatched yet.</p></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="notifs">Notifications sent</h2>
+      <div class="msgs" id="msgs"><p class="empty" data-i18n="notifsEmpty">Recipients are notified in their own language.</p></div>
+    </div>
+  </section>
+</main>
+<footer data-i18n="footer">Amazon Bedrock AgentCore · Strands agent · 9 tools through AgentCore Gateway</footer>
+
+<script>
+"use strict";
+const I18N = {
+  en: {
+    title: "WasteNot", tagline: "Surplus food to people in the safe window. Nothing to landfill.",
+    connecting: "Connecting…", connected: "Agent online", offline: "Agent unreachable",
+    donor: "Donor", persona: "Chef Layla", personaSub: "Hotel kitchen, Cedar Avenue · DON-01",
+    promptLabel: "Surplus listing", send: "Post surplus", sending: "Agent working…", reset: "New rescue",
+    personaNote: "Chef Layla is a demo persona. Recipients and drivers are workshop seed data; compost sites are labelled (demo).",
+    reply: "Agent reply", replyEmpty: "The agent's answer appears here.",
+    steps: "Agent at work", stepsEmpty: "Post a surplus listing to watch the agent check safety, match recipients, dispatch a driver and tally the impact.",
+    impact: "Impact", meals: "meals rescued", co2: "kg CO₂e avoided", fert: "kg fertilizer", kgFood: "kg food rescued", landfill: "kg to landfill",
+    route: "Delivery route", routeEmpty: "No driver dispatched yet.", notifs: "Notifications sent", notifsEmpty: "Recipients are notified in their own language.",
+    footer: "Amazon Bedrock AgentCore · Strands agent · 9 tools through AgentCore Gateway",
+    langBtn: "عربي", min: "min", portions: "portions", working: "working…",
+    safe: "Safe for people", unsafe: "Not safe for people → compost", left: "min left", urgency: "urgency",
+    excluded: "Excluded", leftover: "left over", declined: "declined, re-dispatching", assigned: "assigned",
+    driver: "Driver", sentIn: { ar: "Sent in Arabic", en: "Sent in English" }, delivered: "Delivery confirmed",
+    listed: "Listed", nearest: "Nearest site", noResult: "Done", failed: "Tool failed",
+    scenarios: [
+      { label: "🍛 Chef Layla · Arabic", text: "أنا الشيف ليلى من الفندق في شارع سيدار. لدينا 40 حصة من برياني الدجاج الحلال قليل الملح، طُبخت قبل 45 دقيقة وما زالت ساخنة. وزّعها على من يحتاجها، وأنا أوافق على جميع الإجراءات." },
+      { label: "🍛 Chef Layla · English", text: "I'm Chef Layla from the hotel on Cedar Avenue. We have 40 portions of halal, low-salt chicken biryani, cooked 45 minutes ago and still hot. Distribute it to those who need it. I approve all actions." },
+      { label: "♻️ Buffet leftovers", text: "I'm Chef Layla at the hotel on Cedar Avenue. We have 15 kg of vegetarian rice left from the lunch buffet; it was served on the open buffet. What should we do with it? I approve all actions." },
+    ],
+  },
+  ar: {
+    title: "WasteNot", tagline: "فائض الطعام يصل إلى الناس ضمن وقته الآمن، ولا شيء يذهب إلى المكبّ.",
+    connecting: "جارٍ الاتصال…", connected: "الوكيل متصل", offline: "تعذّر الوصول إلى الوكيل",
+    donor: "المتبرّع", persona: "الشيف ليلى", personaSub: "مطبخ فندق، شارع سيدار · DON-01",
+    promptLabel: "تفاصيل الفائض", send: "انشر الفائض", sending: "الوكيل يعمل…", reset: "عملية جديدة",
+    personaNote: "الشيف ليلى شخصية تجريبية. بيانات المستفيدين والسائقين من بيانات الورشة، ومواقع التسميد تجريبية (demo).",
+    reply: "ردّ الوكيل", replyEmpty: "يظهر ردّ الوكيل هنا.",
+    steps: "الوكيل يعمل", stepsEmpty: "انشر فائض الطعام لتشاهد الوكيل يفحص السلامة ويطابق المستفيدين ويرسل سائقًا ويحسب الأثر.",
+    impact: "الأثر", meals: "وجبة تم إنقاذها", co2: "كجم مكافئ CO₂ تم تجنّبها", fert: "كجم سماد", kgFood: "كجم طعام تم إنقاذه", landfill: "كجم إلى المكبّ",
+    route: "مسار التوصيل", routeEmpty: "لم يتم إرسال سائق بعد.", notifs: "الإشعارات المرسلة", notifsEmpty: "يتلقى كل مستفيد الإشعار بلغته.",
+    footer: "Amazon Bedrock AgentCore · وكيل Strands · 9 أدوات عبر AgentCore Gateway",
+    langBtn: "English", min: "دقيقة", portions: "حصة", working: "قيد التنفيذ…",
+    safe: "آمن للناس", unsafe: "غير آمن للناس ← إلى التسميد", left: "دقيقة متبقية", urgency: "الأولوية",
+    excluded: "مستبعد", leftover: "متبقٍ", declined: "اعتذر، تتم إعادة الإرسال", assigned: "تم التعيين",
+    driver: "السائق", sentIn: { ar: "أُرسل بالعربية", en: "أُرسل بالإنجليزية" }, delivered: "تم تأكيد التسليم",
+    listed: "تم التسجيل", nearest: "أقرب موقع", noResult: "تم", failed: "فشلت الأداة",
+    scenarios: null,
+  },
+};
+I18N.ar.scenarios = I18N.en.scenarios.map((s, i) => ({ ...s, label: ["🍛 الشيف ليلى · عربي", "🍛 الشيف ليلى · إنجليزي", "♻️ بقايا البوفيه"][i] }));
+
+const TOOLS = {
+  assess_food:      { icon: "🌡️", en: "Food safety check",        ar: "فحص سلامة الغذاء" },
+  find_matches:     { icon: "🧭", en: "Matching recipients",      ar: "مطابقة المستفيدين" },
+  find_processors:  { icon: "♻️", en: "Finding a compost site",   ar: "البحث عن موقع تسميد" },
+  dispatch_driver:  { icon: "🚚", en: "Dispatching a driver",     ar: "إرسال سائق" },
+  notify_party:     { icon: "📩", en: "Notifying recipient",      ar: "إشعار المستفيد" },
+  calculate_impact: { icon: "📊", en: "Calculating impact",       ar: "حساب الأثر" },
+  register_surplus: { icon: "📝", en: "Listing the surplus",      ar: "تسجيل الفائض" },
+  confirm_delivery: { icon: "✅", en: "Confirming delivery",      ar: "تأكيد التسليم" },
+  get_impact:       { icon: "📈", en: "Donor impact",             ar: "أثر المتبرّع" },
+};
+
+const $ = (id) => document.getElementById(id);
+let lang = "en", sessionId = null, busy = false, replyText = "", timerHandle = null;
+const names = { "REC-01": "Cedar Avenue Shelter", "REC-02": "Elderly Home", "REC-03": "Community Fridge" };
+const cards = new Map();
+const t = (k) => I18N[lang][k];
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function md(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm, "<b>$1</b>")
+    .replace(/^\s*[-*]\s+(.+)$/gm, "• $1").replace(/\n/g, "<br>");
+}
+function parse(text) {
+  try { let v = JSON.parse(text); if (typeof v === "string") v = JSON.parse(v); return v; } catch { return null; }
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach((el) => { const v = t(el.dataset.i18n); if (typeof v === "string") el.textContent = v; });
+  $("lang").textContent = t("langBtn");
+  $("reply").dataset.empty = t("replyEmpty");
+  $("send").textContent = busy ? t("sending") : t("send");
+  $("chips").innerHTML = "";
+  t("scenarios").forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = s.label;
+    b.addEventListener("click", () => { $("prompt").value = s.text; $("prompt").focus(); });
+    $("chips").append(b);
+  });
+  cards.forEach((card) => { card.querySelector("b .title").textContent = TOOLS[card.dataset.tool]?.[lang] ?? card.dataset.tool; });
+}
+
+function countUp(el, to, decimals = 0) {
+  const from = parseFloat(el.textContent) || 0, start = performance.now(), dur = 900;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const step = (now) => {
+    const p = reduce ? 1 : Math.min((now - start) / dur, 1);
+    el.textContent = (from + (to - from) * (1 - Math.pow(1 - p, 3))).toFixed(decimals);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function addStep(id, name, input) {
+  $("timeline-empty").hidden = true;
+  const meta = TOOLS[name] ?? { icon: "🔧" };
+  const li = document.createElement("li");
+  li.className = "step"; li.dataset.tool = name;
+  li.innerHTML = `<div class="ico" aria-hidden="true">${meta.icon}</div><div><b><span class="title">${esc(meta[lang] ?? name)}</span> <span class="spin" aria-label="${esc(t("working"))}"></span></b><div class="sum"></div></div>`;
+  $("timeline").append(li);
+  cards.set(id || `${name}-${cards.size}`, li);
+  li.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function finishStep(id, status, output) {
+  const li = cards.get(id) ?? [...cards.values()].reverse().find((c) => c.querySelector(".spin"));
+  if (!li) return;
+  li.querySelector(".spin")?.remove();
+  const data = parse(output);
+  const { html, tone } = status === "error" ? { html: esc(output).slice(0, 300), tone: "bad" } : summarize(li.dataset.tool, data, output);
+  li.classList.add(tone || "ok");
+  li.querySelector(".sum").innerHTML = html;
+}
+
+function summarize(tool, d, raw) {
+  if (!d || typeof d !== "object") return { html: esc(String(raw ?? t("noResult"))).slice(0, 240) };
+  if (d.error) return { html: esc(d.error), tone: "bad" };
+  switch (tool) {
+    case "assess_food":
+      if (d.route === "people") return { html: `<span class="tag ok">${t("safe")}</span> <b style="display:inline">${d.minutes_left} ${t("left")}</b> · ${t("urgency")}: ${esc(d.urgency)}` };
+      return { tone: "warn", html: `<span class="tag warn">${t("unsafe")}</span><ul>${(d.reasons || []).map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` };
+    case "find_matches": {
+      (d.candidates || []).concat(d.excluded || []).forEach((c) => { if (c.name) names[c.recipient_id] = c.name; });
+      const dist = Object.fromEntries((d.candidates || []).map((c) => [c.recipient_id, c.distance_km]));
+      const ok = (d.allocation || []).map((a) => `<li><span class="tag ok">${a.portions} ${t("portions")}</span> ${esc(names[a.recipient_id] || a.recipient_id)}${dist[a.recipient_id] != null ? ` · ${dist[a.recipient_id]} km` : ""}</li>`);
+      const no = (d.excluded || []).map((x) => `<li><span class="tag bad">${t("excluded")}</span> ${esc(x.name || x.recipient_id)} · ${esc(x.reason)}</li>`);
+      const left = d.leftover > 0 ? `<li><span class="tag warn">${d.leftover} ${t("leftover")}</span></li>` : "";
+      return { html: `<ul>${ok.join("")}${no.join("")}${left}</ul>` };
+    }
+    case "find_processors": {
+      const p = (d.candidates || [])[0];
+      return p ? { html: `${t("nearest")}: <b style="display:inline">${esc(p.name)}</b> · ${p.distance_km} km` } : { html: "—", tone: "warn" };
+    }
+    case "dispatch_driver":
+      if (d.status === "declined") return { tone: "warn", html: `<span class="tag warn">${t("driver")} ${esc(d.driver_id)}</span> ${t("declined")}` };
+      if (d.status === "assigned") { renderRoute(d); return { html: `<span class="tag ok">${esc(d.driver_name || d.driver_id)}</span> ${t("assigned")} · ${(d.stops || []).length} stops` }; }
+      return { tone: "bad", html: esc(d.status || JSON.stringify(d)).slice(0, 200) };
+    case "notify_party":
+      addMessage(d);
+      return { html: `${t("sentIn")[d.language] || ""} → ${esc(names[d.recipient_id] || d.recipient_id)}` };
+    case "calculate_impact":
+      countUp($("m-meals"), +d.meals_rescued || 0);
+      countUp($("m-co2"), +d.co2e_avoided_kg || 0, 1);
+      countUp($("m-fert"), +d.fertilizer_kg || 0, 1);
+      countUp($("m-kg"), +d.kg_food_rescued || 0, 1);
+      $("m-landfill").textContent = d.kg_to_landfill ?? 0;
+      return { html: `<b style="display:inline">${d.meals_rescued}</b> ${t("meals")} · ${d.co2e_avoided_kg} ${t("co2")}` };
+    case "register_surplus":
+      return { html: `${t("listed")}: ${esc(d.listing_id)}` };
+    case "confirm_delivery":
+      return { html: `${t("delivered")}: ${esc(names[d.recipient_id] || d.recipient_id)} · ${d.quantity} ${t("portions")}` };
+    default:
+      return { html: esc(JSON.stringify(d)).slice(0, 240) };
+  }
+}
+
+function renderRoute(d) {
+  const stops = (d.stops || []).map((s, i) => `<li><span class="n">${i + 1}</span><span>${esc(names[s.recipient_id] || s.recipient_id)}<br><small class="note" style="margin:0">${s.distance_km ?? "?"} km</small></span><span class="eta">${s.eta_minutes ?? "?"} ${t("min")}</span></li>`).join("");
+  const declined = (d.declined_driver_ids || []).length ? `<p class="note"><span class="tag warn">${esc(d.declined_driver_ids.join(", "))}</span> ${t("declined")}</p>` : "";
+  $("route").innerHTML = `<p style="margin:0 0 10px"><b>${t("driver")}: ${esc(d.driver_name || d.driver_id)}</b>${d.vehicle ? ` · ${esc(d.vehicle)}` : ""}</p><ol class="stops">${stops}</ol>${declined}`;
+}
+
+function addMessage(d) {
+  if ($("msgs").querySelector(".empty")) $("msgs").innerHTML = "";
+  const div = document.createElement("div");
+  div.className = "msg";
+  div.innerHTML = `<small>${esc(names[d.recipient_id] || d.recipient_id)} · ${d.language === "ar" ? "العربية" : "English"}</small><div dir="${d.language === "ar" ? "rtl" : "ltr"}">${esc(d.message)}</div>`;
+  $("msgs").append(div);
+}
+
+function setBusy(on) {
+  busy = on;
+  $("send").disabled = on;
+  $("send").textContent = on ? t("sending") : t("send");
+  clearInterval(timerHandle);
+  if (on) { const t0 = Date.now(); timerHandle = setInterval(() => { $("timer").textContent = `${Math.round((Date.now() - t0) / 1000)}s`; }, 500); }
+}
+
+function showError(msg) {
+  const p = document.createElement("p");
+  p.className = "err"; p.setAttribute("role", "alert"); p.textContent = msg;
+  $("timeline").append(p);
+}
+
+function handle(ev) {
+  switch (ev.type) {
+    case "session": sessionId = ev.session_id; break;
+    case "text": replyText += ev.data; $("reply").innerHTML = md(replyText); break;
+    case "tool_call": addStep(ev.id, ev.name, ev.input); replyText += replyText && !replyText.endsWith("\n") ? "\n\n" : ""; break;
+    case "tool_result": finishStep(ev.id, ev.status, ev.output); break;
+    case "error": showError(ev.message); break;
+    case "done": break;
+    default: if (ev.error) showError(ev.error);
+  }
+}
+
+async function send() {
+  const prompt = $("prompt").value.trim();
+  if (!prompt || busy) return;
+  setBusy(true);
+  replyText = ""; $("reply").innerHTML = "";
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, actor_id: "DON-01", session_id: sessionId }),
+    });
+    if (!res.ok || !res.body) throw new Error(`${res.status} ${await res.text()}`);
+    const reader = res.body.getReader(), dec = new TextDecoder();
+    let buf = "";
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        for (const line of chunk.split("\n")) if (line.startsWith("data: ")) { try { handle(JSON.parse(line.slice(6))); } catch { /* ignore partial line */ } }
+      }
+    }
+  } catch (e) {
+    showError(String(e.message || e));
+  } finally {
+    cards.forEach((li) => { if (li.querySelector(".spin")) { li.querySelector(".spin").remove(); } });
+    setBusy(false);
+  }
+}
+
+function reset() {
+  sessionId = null; replyText = ""; cards.clear();
+  $("timeline").innerHTML = ""; $("timeline-empty").hidden = false; $("reply").innerHTML = ""; $("timer").textContent = "";
+  ["m-meals", "m-co2", "m-fert", "m-kg", "m-landfill"].forEach((id) => { $(id).textContent = "0"; });
+  $("route").innerHTML = `<p class="empty">${t("routeEmpty")}</p>`;
+  $("msgs").innerHTML = `<p class="empty">${t("notifsEmpty")}</p>`;
+}
+
+$("send").addEventListener("click", send);
+$("reset").addEventListener("click", reset);
+$("prompt").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send(); });
+$("lang").addEventListener("click", () => { lang = lang === "en" ? "ar" : "en"; applyLang(); });
+
+applyLang();
+$("prompt").value = I18N.en.scenarios[0].text;
+fetch("/api/health").then((r) => r.ok ? r.json() : Promise.reject(r.status))
+  .then(() => { $("dot").className = "dot ok"; $("status-text").dataset.i18n = "connected"; $("status-text").textContent = t("connected"); })
+  .catch(() => { $("dot").className = "dot bad"; $("status-text").dataset.i18n = "offline"; $("status-text").textContent = t("offline"); });
+</script>
+</body>
+</html>
